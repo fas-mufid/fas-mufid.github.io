@@ -426,6 +426,8 @@ Object.assign(I18N_EN, {"Couvert par la cotisation": "Covered by the contributio
 Object.assign(I18N_EN, {"Rembourser et supprimer l’adhésion de trop": "Refund and delete the extra membership", "adhésion(s) supprimée(s)": "membership(s) deleted", "Rembourser et supprimer —": "Refund and delete —", "Adhésion conservée (la plus avantageuse)": "Membership kept (the most favourable)", "Adhésion(s) supprimée(s) — cotisation(s) à rembourser :": "Membership(s) deleted — contribution(s) to refund:", "Vérifiez qu’il s’agit bien de la même personne": "Check that this is indeed the same person", "Le rapprochement se fait sur le nom et le prénom : deux homonymes seraient regroupés à tort. La suppression est définitive.": "Matching is on surname and first name: two namesakes would be wrongly grouped. Deletion is permanent.", "Référence du remboursement (obligatoire)": "Refund reference (mandatory)", "Rembourser et supprimer": "Refund and delete", "Indiquez la référence du remboursement": "State the refund reference", "adhésion(s) supprimée(s) — remboursement enregistré": "membership(s) deleted — refund recorded", "Suppression d’adhésions de trop": "Deletion of extra memberships", "Même personne et même compte, autre cotisation (": "Same person and same account, other contribution (", ") : importée à part — à trancher dans « Cotisations multiples » (Contrôle)": "): imported separately — to be settled in « Multiple contributions » (Checks)", "Figure aussi avec une cotisation plus faible : la plus élevée (": "Also listed with a lower contribution: the highest (", ") est sur cette ligne": ") is on this row", "Fonction à vérifier : «": "Position to check: «", "Fonctions des dirigeants": "Officers’ positions", "art. 14 — barème": "art. 14 — scale", "Vérifier les fonctions des dirigeants": "Check officers’ positions", "Repère les présidents (Conseil d’Administration, Conseil de Surveillance, Conseil Honoraire) enregistrés avec une fonction donnant un capital inférieur.": "Finds chairpersons (Board of Directors, Supervisory Board, Honorary Council) recorded with a position giving a lower benefit.", "Fonctions des dirigeants — vérification": "Officers’ positions — check", "élu(s) et salarié(s) contrôlé(s)": "elected officer(s) and staff checked", "La fonction est relue d’après la qualité enregistrée. Président du Conseil d’Administration :": "The position is re-read from the recorded capacity. Chairman of the Board of Directors:", "; Président du Conseil de Surveillance ou du Conseil Honoraire :": "; Chairman of the Supervisory Board or of the Honorary Council:", "Qualité enregistrée": "Recorded capacity", "Fonction actuelle": "Current position", "Fonction reconnue": "Recognised position", "Aucune correction à proposer": "No correction to propose", "Les présidents identifiés dans la qualité ont déjà la bonne fonction.": "The chairpersons identified in the capacity already have the right position.", "« président(e) » à vérifier à la main": "« chairperson » entries to check manually", "Appliquer les corrections cochées": "Apply the ticked corrections", "Aucune ligne cochée": "No row ticked", "fonction(s) corrigée(s)": "position(s) corrected", "Correction des fonctions de dirigeants": "Correction of officers’ positions", "· compte": "· account"});
 /* 1.41 : traductions ajoutées */
 Object.assign(I18N_EN, {"Rechercher un nom, un compte, une MUFID dans toutes les anomalies…": "Search a name, an account, a MUFID in all anomalies…", "ligne(s) trouvée(s)": "row(s) found", "Aucun résultat": "No result", "— utilisez la recherche ci-dessus pour les retrouver": "— use the search above to find them", "Trier par :": "Sort by:", "Nom (A → Z)": "Name (A → Z)", "Montant à rembourser": "Amount to refund"});
+/* 1.42 : traductions ajoutées */
+Object.assign(I18N_EN, {"— Choisir la MUFID —": "— Choose the MUFID —", "Choisissez la MUFID concernée": "Choose the MUFID concerned", "Le fichier ne comporte pas de colonne MUFID : sélectionnez la MUFID dans la liste « MUFID » ci-dessus avant de vérifier.": "The file has no MUFID column: select the MUFID in the « MUFID » list above before checking.", "Attention : vérifiez la MUFID avant d’importer": "Warning: check the MUFID before importing", "J’ai vérifié : ce fichier concerne bien": "I have checked: this file does concern", "Cochez « J’ai vérifié » ou changez la MUFID choisie": "Tick « I have checked » or change the selected MUFID", "Le nom du fichier «": "The file name «", "» évoque": "» refers to", ", mais la MUFID choisie est": ", but the selected MUFID is", "Aucun des": "None of the", "membres du fichier n’existe déjà dans": "members in the file already exists in", ", qui compte": ", which has", "adhérent(s) : le fichier ne semble pas correspondre à cette MUFID.": "member(s): the file does not seem to match this MUFID.", "Import arrêté": "Import stopped", "Synchronisation refusée — rien n’a été modifié": "Synchronisation refused — nothing was changed", "Import annulé — rien n’a été modifié": "Import cancelled — nothing was changed"});
 const I18N = (function(){
   const CLE = 'fasmufid:langue';
   let langue = 'fr';
@@ -723,6 +725,10 @@ const DROITS = {
 };
 /* =====================================================================
    VERSION DE L'APPLICATION — à augmenter à CHAQUE livraison
+   1.42 (08/12/2026) : SÉCURITÉ DE L'IMPORT — la MUFID n'est plus présélectionnée (choix obligatoire si le
+                       fichier n'a pas de colonne MUFID) ; alerte bloquante si le nom du fichier évoque une
+                       autre MUFID ou si aucun membre du fichier n'existe dans la MUFID choisie ; la
+                       synchronisation est annulée dans ce cas et demande sinon une confirmation chiffrée
    1.41 (08/12/2026) : Contrôle et anomalies — recherche instantanée d'un nom dans toutes les listes
                        (sans accents ni majuscules, toutes les lignes et pas seulement les 60 premières),
                        listes classées par ordre alphabétique ; cotisations multiples : tri par nom ou par montant
@@ -796,7 +802,7 @@ const DROITS = {
    1.16 (02/11/2026) : correction de l'activation des comptes (erreur « null »)
    1.15 (02/11/2026) : import fiable des MUFID en plusieurs fichiers (cas TPD)
    ===================================================================== */
-const APP_VERSION = '1.41', APP_DATE = '08/12/2026';
+const APP_VERSION = '1.42', APP_DATE = '08/12/2026';
 const AC = {
   role(){ return (Cloud.profil && Cloud.profil.role) || (Cloud.session? 'lecteur' : 'admin'); }, // local sans cloud = admin
   rang(){ return (ROLES[this.role()]||{}).rang || 0; },
@@ -3696,7 +3702,7 @@ function etapeMappage(){
     <fieldset style="margin-top:16px"><legend>Valeurs appliquées aux lignes qui ne les précisent pas</legend>
       <div class="grille g4">
         <div class="champ"><label>Catégorie</label><select id="dCat">${[3,1,2].map(c=>`<option value="${c}">${CATEGORIES[c].lib}</option>`).join('')}</select></div>
-        <div class="champ"><label>MUFID</label><select id="dMufid">${DB.mufids.map(m=>`<option value="${esc(m.code)}">${esc(m.nom)}</option>`).join('')}<option value="__auto">Créer d’après le fichier</option></select></div>
+        <div class="champ"><label>MUFID</label><select id="dMufid"><option value="">— Choisir la MUFID —</option>${tri(DB.mufids.slice(),m=>norm(m.nom),1).map(m=>`<option value="${esc(m.code)}">${esc(m.nom)}</option>`).join('')}<option value="__auto">Créer d’après le fichier</option></select></div>
         <div class="champ"><label>Fonction</label><select id="dFonction">${Object.entries(FONCTIONS).map(([k,f])=>`<option value="${k}" ${k==='mutualiste'?'selected':''}>${f.lib}</option>`).join('')}</select></div>
         <div class="champ"><label>Date d’adhésion</label><input type="date" id="dAdh" value="${(DB.params.dateLancement||'') < '2026-07-01' ? '2026-07-01' : DB.params.dateLancement}"></div>
       </div>
@@ -4142,6 +4148,10 @@ function verifierImportMufid(){
   };
 }
 async function verifierImport(){
+  if(IMP.map.mufid==null && !($('#dMufid')||{}).value){                // 1.42 : MUFID obligatoire
+    $('#impVerif').innerHTML = `<div class="note rouge"><b>Choisissez la MUFID concernée</b>Le fichier ne comporte pas de colonne MUFID : sélectionnez la MUFID dans la liste « MUFID » ci-dessus avant de vérifier.</div>`;
+    toast('Choisissez la MUFID concernée','ko'); const s=$('#dMufid'); if(s) s.focus(); return;
+  }
   if(R.apresLancement() && IMP.map.statutAdhesion==null && IMP.map.ancienMembre==null){   // 1.36
     $('#impVerif').innerHTML = `<div class="note rouge"><b>Import refusé : colonne « Statut (ancien / nouveau) » absente</b>Depuis le 01/01/2027, le fichier doit comporter une colonne indiquant pour chaque membre « ancien » ou « nouveau ». Ajoutez-la au fichier, puis associez-la dans la correspondance des colonnes ci-dessus.</div>`;
     toast('Colonne « Statut (ancien / nouveau) » obligatoire','ko'); return;
@@ -4156,13 +4166,38 @@ async function verifierImport(){
   }
   verifierImportDepuis(l);
 }
+/* 1.42 — contrôles de cohérence entre le fichier et la MUFID choisie */
+function alertesMufidImport(l){
+  const out = [], codes = [...new Set(l.filter(a=>!a.erreurs.length).map(a=>a.mufid).filter(Boolean))];
+  // a) le nom du fichier évoque-t-il une autre MUFID ? (seulement si la MUFID vient du menu)
+  if(IMP.map.mufid==null && codes.length===1){
+    const nf = norm(IMP.nom||''), choisie = DB.mufids.find(m=>m.code===codes[0]);
+    const cle = m => norm(m.nom).replace(/^mufid\s+/,'').trim();
+    const evoquee = DB.mufids.filter(m=>cle(m).length>=4 && nf.includes(cle(m))).sort((x,y)=>cle(y).length-cle(x).length)[0];
+    if(evoquee && evoquee.code!==codes[0])
+      out.push('Le nom du fichier « '+IMP.nom+' » évoque '+evoquee.nom+', mais la MUFID choisie est '+(choisie?choisie.nom:codes[0])+'.');
+  }
+  // b) aucun membre du fichier n'existe-t-il déjà dans la MUFID choisie, alors qu'elle en compte ?
+  codes.forEach(c=>{
+    const lc = l.filter(a=>!a.erreurs.length && a.mufid===c);
+    let base, communs;
+    if(Srv.actif()){ base = (IMP.avantServeur||{})[c]||0; communs = lc.filter(a=>(IMP.infoServeur||{})[a.id] || (IMP.matServeur||{})[a.id]).length; }
+    else { const ids = new Set(DB.adherents.filter(a=>a.mufid===c).map(a=>a.id)); base = ids.size; communs = lc.filter(a=>ids.has(a.id)).length; }
+    if(base>0 && communs===0)
+      out.push('Aucun des '+nb(lc.length)+' membres du fichier n’existe déjà dans '+R.mufidNom(c)+', qui compte '+nb(base)+' adhérent(s) : le fichier ne semble pas correspondre à cette MUFID.');
+  });
+  return out;
+}
 function verifierImportDepuis(l){
+  const alertes = alertesMufidImport(l);                                // 1.42
   const ko = l.filter(x=>x.erreurs.length), maj = l.filter(x=>x.existant), neuf = l.filter(x=>!x.existant && !x.erreurs.length);
   const avis = l.filter(x=>x.avis.length);
   const valides = l.length - ko.length;
   $('#impVerif').innerHTML = `
   <div class="bloc"><h2>Vérification avant import</h2>
     <div class="corps">
+      ${alertes.length? `<div class="note rouge"><b>Attention : vérifiez la MUFID avant d’importer</b>${alertes.map(esc).join('<br>')}
+        <label class="ch" style="margin-top:8px"><input type="checkbox" id="impAlerteOk"> J’ai vérifié : ce fichier concerne bien ${esc([...new Set(l.filter(a=>!a.erreurs.length).map(a=>R.mufidNom(a.mufid)))].join(', '))}</label></div>`:''}
       ${Srv.actif()? `<div class="grille g4" style="margin-bottom:14px">
         ${ind('Lignes valides', nb(valides), 'création ou mise à jour (rapprochement automatique)')}
         ${ind('Doublons éliminés', nb(l._elimines||0), 'lignes identiques fusionnées', (l._elimines||0)?'veille':'sain')}
@@ -4203,6 +4238,7 @@ function verifierImportDepuis(l){
   $('#impAnnule').onclick = ()=>{ IMP=null; rendImport(); };
   if($('#dSync')) $('#dSync').onchange=()=>{ const ai=$('#dSyncAide'); if(ai) ai.style.display=$('#dSync').checked?'block':'none'; };
   $('#impGo').onclick = async ()=>{
+    if(alertes.length && !($('#impAlerteOk')||{}).checked){ toast('Cochez « J’ai vérifié » ou changez la MUFID choisie','ko'); return; }   // 1.42
     const valides = l.filter(a=>!a.erreurs.length).map(a=>{ const b=Object.assign({},a); delete b.erreurs; delete b.avis; delete b.ligne; delete b.existant; delete b._doublonInterne; delete b._matFichier; return b; });
     if(!valides.length){ toast('Aucune ligne valide à importer','ko'); return; }
     const sync = $('#dSync') && $('#dSync').checked;
@@ -4229,8 +4265,16 @@ function verifierImportDepuis(l){
           const idsFichier=new Set(valides.map(a=>a.id));
           for(const code of mufidsFichier){
             const idsBase=await Srv.idsMufid(code);
+            const communs = idsBase.filter(id=>idsFichier.has(id)).length;
+            if(idsBase.length && !communs){                              // 1.42 : fichier sans rapport avec la MUFID
+              $('#impGo').disabled=false; const pr=document.getElementById('impProg'); if(pr) pr.remove();
+              modale('Import arrêté', `<div class="note rouge"><b>Synchronisation refusée — rien n’a été modifié</b>Aucun des membres du fichier n’existe dans ${esc(R.mufidNom(code))} (${nb(idsBase.length)} adhérent(s)). La synchronisation aurait supprimé ces ${nb(idsBase.length)} adhérent(s). Vérifiez la MUFID choisie, ou décochez « Synchroniser la MUFID » s’il s’agit d’un premier import.</div>`, [{t:'Fermer'}]);
+              return;
+            }
             idsBase.forEach(id=>{ if(!idsFichier.has(id)) aRetirer.push(id); });
           }
+          if(aRetirer.length && !confirm(nb(aRetirer.length)+' adhérent(s) de '+mufidsFichier.map(c=>R.mufidNom(c)).join(', ')+' absent(s) du fichier vont être SUPPRIMÉS de la base. Continuer ?')){
+            $('#impGo').disabled=false; const pr=document.getElementById('impProg'); if(pr) pr.remove(); toast('Import annulé — rien n’a été modifié'); return; }
         }
         // 2) Écrire le fichier (upsert : met à jour + ajoute) — la base n'est jamais vide
         await Srv.upsertLot(valides, (fait,tot)=>prog(fait,tot,'Intégration'));
@@ -4256,6 +4300,13 @@ function verifierImportDepuis(l){
     // Mode local
     let c=0,m=0; const idx={}; DB.adherents.forEach(a=>idx[a.id]=a);
     const idsFichier=new Set(valides.map(a=>a.id));
+    if(sync){                                                            // 1.42 : synchronisation sécurisée
+      const base = DB.adherents.filter(a=>mufidsFichier.includes(a.mufid));
+      if(base.length && !base.some(a=>idsFichier.has(a.id))){
+        modale('Import arrêté', `<div class="note rouge"><b>Synchronisation refusée — rien n’a été modifié</b>Aucun des membres du fichier n’existe dans la MUFID choisie (${nb(base.length)} adhérent(s)). Vérifiez la MUFID, ou décochez « Synchroniser la MUFID » s’il s’agit d’un premier import.</div>`, [{t:'Fermer'}]); return; }
+      const nRet = base.filter(a=>!idsFichier.has(a.id)).length;
+      if(nRet && !confirm(nb(nRet)+' adhérent(s) absent(s) du fichier vont être SUPPRIMÉS. Continuer ?')){ toast('Import annulé — rien n’a été modifié'); return; }
+    }
     valides.forEach(a=>{ if(idx[a.id]){ const cot=idx[a.id].cot||{}; Object.assign(idx[a.id], a, {cot:Object.assign({},cot,a.cot)}); m++; }
       else { idx[a.id]=a; DB.adherents.push(a); c++; } });
     let retires=0;
