@@ -424,6 +424,8 @@ Object.assign(I18N_EN, {"Corriger ancien / nouveau": "Correct existing / new", "
 Object.assign(I18N_EN, {"Couvert par la cotisation": "Covered by the contribution", "(période du": "(period from", "Décès survenu avant le début de la couverture, fixé au": "Death occurred before the start of cover, set at"});
 /* 1.40 : traductions ajoutées */
 Object.assign(I18N_EN, {"Rembourser et supprimer l’adhésion de trop": "Refund and delete the extra membership", "adhésion(s) supprimée(s)": "membership(s) deleted", "Rembourser et supprimer —": "Refund and delete —", "Adhésion conservée (la plus avantageuse)": "Membership kept (the most favourable)", "Adhésion(s) supprimée(s) — cotisation(s) à rembourser :": "Membership(s) deleted — contribution(s) to refund:", "Vérifiez qu’il s’agit bien de la même personne": "Check that this is indeed the same person", "Le rapprochement se fait sur le nom et le prénom : deux homonymes seraient regroupés à tort. La suppression est définitive.": "Matching is on surname and first name: two namesakes would be wrongly grouped. Deletion is permanent.", "Référence du remboursement (obligatoire)": "Refund reference (mandatory)", "Rembourser et supprimer": "Refund and delete", "Indiquez la référence du remboursement": "State the refund reference", "adhésion(s) supprimée(s) — remboursement enregistré": "membership(s) deleted — refund recorded", "Suppression d’adhésions de trop": "Deletion of extra memberships", "Même personne et même compte, autre cotisation (": "Same person and same account, other contribution (", ") : importée à part — à trancher dans « Cotisations multiples » (Contrôle)": "): imported separately — to be settled in « Multiple contributions » (Checks)", "Figure aussi avec une cotisation plus faible : la plus élevée (": "Also listed with a lower contribution: the highest (", ") est sur cette ligne": ") is on this row", "Fonction à vérifier : «": "Position to check: «", "Fonctions des dirigeants": "Officers’ positions", "art. 14 — barème": "art. 14 — scale", "Vérifier les fonctions des dirigeants": "Check officers’ positions", "Repère les présidents (Conseil d’Administration, Conseil de Surveillance, Conseil Honoraire) enregistrés avec une fonction donnant un capital inférieur.": "Finds chairpersons (Board of Directors, Supervisory Board, Honorary Council) recorded with a position giving a lower benefit.", "Fonctions des dirigeants — vérification": "Officers’ positions — check", "élu(s) et salarié(s) contrôlé(s)": "elected officer(s) and staff checked", "La fonction est relue d’après la qualité enregistrée. Président du Conseil d’Administration :": "The position is re-read from the recorded capacity. Chairman of the Board of Directors:", "; Président du Conseil de Surveillance ou du Conseil Honoraire :": "; Chairman of the Supervisory Board or of the Honorary Council:", "Qualité enregistrée": "Recorded capacity", "Fonction actuelle": "Current position", "Fonction reconnue": "Recognised position", "Aucune correction à proposer": "No correction to propose", "Les présidents identifiés dans la qualité ont déjà la bonne fonction.": "The chairpersons identified in the capacity already have the right position.", "« président(e) » à vérifier à la main": "« chairperson » entries to check manually", "Appliquer les corrections cochées": "Apply the ticked corrections", "Aucune ligne cochée": "No row ticked", "fonction(s) corrigée(s)": "position(s) corrected", "Correction des fonctions de dirigeants": "Correction of officers’ positions", "· compte": "· account"});
+/* 1.41 : traductions ajoutées */
+Object.assign(I18N_EN, {"Rechercher un nom, un compte, une MUFID dans toutes les anomalies…": "Search a name, an account, a MUFID in all anomalies…", "ligne(s) trouvée(s)": "row(s) found", "Aucun résultat": "No result", "— utilisez la recherche ci-dessus pour les retrouver": "— use the search above to find them", "Trier par :": "Sort by:", "Nom (A → Z)": "Name (A → Z)", "Montant à rembourser": "Amount to refund"});
 const I18N = (function(){
   const CLE = 'fasmufid:langue';
   let langue = 'fr';
@@ -721,6 +723,9 @@ const DROITS = {
 };
 /* =====================================================================
    VERSION DE L'APPLICATION — à augmenter à CHAQUE livraison
+   1.41 (08/12/2026) : Contrôle et anomalies — recherche instantanée d'un nom dans toutes les listes
+                       (sans accents ni majuscules, toutes les lignes et pas seulement les 60 premières),
+                       listes classées par ordre alphabétique ; cotisations multiples : tri par nom ou par montant
    1.40 (08/12/2026) : IMPORT — une même personne (même nom, même compte) figurant avec des cotisations
                        DIFFÉRENTES n'est plus fusionnée : chaque montant est importé, le cas apparaît dans
                        « Cotisations multiples » (Contrôle) ; l'administrateur peut « Rembourser et supprimer »
@@ -791,7 +796,7 @@ const DROITS = {
    1.16 (02/11/2026) : correction de l'activation des comptes (erreur « null »)
    1.15 (02/11/2026) : import fiable des MUFID en plusieurs fichiers (cas TPD)
    ===================================================================== */
-const APP_VERSION = '1.40', APP_DATE = '08/12/2026';
+const APP_VERSION = '1.41', APP_DATE = '08/12/2026';
 const AC = {
   role(){ return (Cloud.profil && Cloud.profil.role) || (Cloud.session? 'lecteur' : 'admin'); }, // local sans cloud = admin
   rang(){ return (ROLES[this.role()]||{}).rang || 0; },
@@ -3237,6 +3242,9 @@ async function rendControle(){
     const A = await agregerU();
     const stat = (c)=> (A.repStatut[c]||0);
     $('#v-controle').innerHTML = `
+    <div class="bloc" style="position:sticky;top:0;z-index:5"><div class="corps" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input type="search" id="ctrlRech" placeholder="Rechercher un nom, un compte, une MUFID dans toutes les anomalies…" style="flex:1;min-width:240px" autocomplete="off">
+      <span class="disc" id="ctrlRechRes"></span></div></div>
     <div class="note"><b>Contrôles permanents de la Direction du Contrôle Interne (art. 25)</b>
       À grande échelle, les anomalies sont comptées côté serveur. Utilisez les filtres de la liste des adhérents pour obtenir le détail de chaque catégorie.</div>
     <div class="grille g4" style="margin-bottom:16px">
@@ -3264,25 +3272,30 @@ async function rendControle(){
     $$('#v-controle [data-filtre]').forEach(b=>b.onclick=()=>{ fAdh.statut=b.dataset.filtre; fAdhPage=0; aller('adherents'); });
     rendCotisationsMultiples();
     if($('#btnFonc')) $('#btnFonc').onclick = verifierFonctionsDirigeants;    // 1.40
+    brancherRechercheControle();                                                // 1.41
     try{ const d = await Srv.doublons();
       $('#ctrlDbl').innerHTML = (d && d.nombre)? `<div class="tab-enrob"><table class="t"><thead><tr><th class="nc">Tête assurée</th><th class="nc n">Comptes</th><th class="nc n">Cotisé (total)</th><th class="nc">MUFID</th></tr></thead><tbody>
-        ${(d.liste||[]).map(x=>`<tr><td>${esc(x.cle)}</td><td class="n">${nb(x.comptes)}</td><td class="n">${fcfa(x.paye_total)}</td><td class="disc">${esc(x.mufids)}</td></tr>`).join('')}
+        ${(d.liste||[]).slice().sort((u,v)=>String(u.cle||'').localeCompare(String(v.cle||''),'fr',{sensitivity:'base'})).map(x=>`<tr><td>${esc(x.cle)}</td><td class="n">${nb(x.comptes)}</td><td class="n">${fcfa(x.paye_total)}</td><td class="disc">${esc(x.mufids)}</td></tr>`).join('')}
         </tbody></table></div><div class="disc" style="padding:8px 14px">${nb(d.nombre)} tête(s) concernée(s). Une seule indemnité est versée par personne (art. 17) ; les cotisations en excédent sont des trop-perçus (art. 10.2).</div>`
         : `<div class="vide">Aucune tête assurée à comptes multiples détectée</div>`;
+      filtrerControle();
     }catch(e){ $('#ctrlDbl').innerHTML = `<div class="disc" style="padding:12px">Détection indisponible : ${esc(e.message||e)}</div>`; }
     majPied(); return;
   }
   const A = anomalies();
   $('#v-controle').innerHTML = `
+  <div class="bloc" style="position:sticky;top:0;z-index:5"><div class="corps" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input type="search" id="ctrlRech" placeholder="Rechercher un nom, un compte, une MUFID dans toutes les anomalies…" style="flex:1;min-width:240px" autocomplete="off">
+      <span class="disc" id="ctrlRechRes"></span></div></div>
   <div class="note"><b>Contrôles permanents de la Direction du Contrôle Interne (art. 25)</b>
     La vérification de l’effectivité des décès déclarés et de la réception réelle des indemnités par les familles est une mission permanente et prioritaire.</div>
   ${!A.total? `<div class="bloc"><div class="vide"><b>Aucune anomalie détectée</b>Le fichier respecte les conditions d'éligibilité, de cotisation et de traitement des sinistres.</div></div>`:''}
   ${A.listes.map(l=>`<div class="bloc"><h2>${esc(l.titre)} <span class="art">${l.article}</span>
     <span class="droite"><span class="et ${l.gravite}">${l.lignes.length} cas</span></span></h2>
     <div class="corps serre"><div class="tab-enrob"><table class="t"><tbody>
-      ${l.lignes.slice(0,60).map(x=>`<tr><td style="width:38%">${x.id||x.sin?`<span class="lien" ${x.id?`data-fiche="${x.id}"`:`data-sin="${x.sin}"`}>${esc(x.t)}</span>`:esc(x.t)}</td>
+      ${l.lignes.slice().sort((u,v)=>String(u.t||'').localeCompare(String(v.t||''),'fr',{sensitivity:'base'})).map((x,ix)=>`<tr${ix>=60?' data-surplus="1" style="display:none"':''}><td style="width:38%">${x.id||x.sin?`<span class="lien" ${x.id?`data-fiche="${x.id}"`:`data-sin="${x.sin}"`}>${esc(x.t)}</span>`:esc(x.t)}</td>
         <td class="disc">${esc(x.d)}</td></tr>`).join('')}
-    </tbody></table></div>${l.lignes.length>60?`<div class="disc" style="padding:8px 14px">et ${l.lignes.length-60} autre(s)…</div>`:''}</div></div>`).join('')}
+    </tbody></table></div>${l.lignes.length>60?`<div class="disc" data-plus style="padding:8px 14px">et ${l.lignes.length-60} autre(s)… — utilisez la recherche ci-dessus pour les retrouver</div>`:''}</div></div>`).join('')}
   <div class="bloc"><h2>Cotisations multiples — trop-perçus à rembourser <span class="art">art. 10.2</span>
     <span class="droite"><button class="btn s" id="cmXls">Exporter</button></span></h2>
     <div id="ctrlCM" class="corps serre"><div class="vide">Analyse des cotisations multiples…</div></div></div>
@@ -3291,17 +3304,43 @@ async function rendControle(){
       <div class="corps"><div class="disc">Repère les présidents (Conseil d’Administration, Conseil de Surveillance, Conseil Honoraire) enregistrés avec une fonction donnant un capital inférieur.</div></div></div>
   ${A.total? `<button class="btn" id="anPdf">Rapport de contrôle en PDF</button>`:''}`;
   if($('#btnFonc')) $('#btnFonc').onclick = verifierFonctionsDirigeants;      // 1.40
+  brancherRechercheControle();                                                  // 1.41
   $$('#v-controle [data-fiche]').forEach(b=>b.onclick=()=>ficheAdherent(b.dataset.fiche));
   $$('#v-controle [data-sin]').forEach(b=>b.onclick=()=>dossierSinistre(b.dataset.sin));
   if($('#anPdf')) $('#anPdf').onclick = pdfControle;
   rendCotisationsMultiples();
+}
+/* 1.41 — recherche instantanée dans toutes les listes de la page Contrôle */
+function brancherRechercheControle(){
+  const r = $('#ctrlRech'); if(!r) return;
+  r.value = window.__ctrlQ || '';
+  let t; r.oninput = ()=>{ clearTimeout(t); t = setTimeout(()=>{ window.__ctrlQ = r.value; filtrerControle(); }, 150); };
+  filtrerControle();
+}
+function filtrerControle(){
+  const zone = $('#v-controle'); if(!zone) return;
+  const q = norm(window.__ctrlQ || '');
+  let vus = 0;
+  zone.querySelectorAll('.bloc').forEach(bl=>{
+    const lignes = bl.querySelectorAll('tbody tr'); if(!lignes.length) return;
+    let n = 0;
+    lignes.forEach(tr=>{
+      const ok = !q || norm(tr.textContent).includes(q);
+      tr.style.display = ok && (q || !tr.dataset.surplus) ? '' : 'none';
+      if(ok && q) n++;
+    });
+    const plus = bl.querySelector('[data-plus]'); if(plus) plus.style.display = q ? 'none' : '';
+    bl.style.display = (q && !n) ? 'none' : '';
+    vus += n;
+  });
+  const res = $('#ctrlRechRes'); if(res) res.textContent = q ? (vus ? nb(vus)+' ligne(s) trouvée(s)' : 'Aucun résultat') : '';
 }
 /* Calcul des cotisations multiples (personnes cat.3 ayant cotisé dans plusieurs MUFID) */
 async function calculCotisationsMultiples(){
   const ex = DB.params.exercice;
   if(Srv.actif()){
     const d = await Srv.cotisationsMultiples(ex);
-    return (d && d.liste) ? d.liste.map(x=>({
+    return (d && d.liste) ? d.liste.filter(x=>String(x.cle||'').trim()).map(x=>({
       cle:x.cle, cotisations:x.cotisations, mufids:x.mufids, payeTotal:x.paye_total,
       aConserver:x.a_conserver, aRembourser:x.a_rembourser, details:(x.details||[])
     })) : [];
@@ -3310,7 +3349,9 @@ async function calculCotisationsMultiples(){
   // On conserve la cotisation la PLUS ÉLEVÉE (= capital décès le plus protecteur) et on rembourse les plus petites.
   const grp = {};
   DB.adherents.forEach(a=>{ const c=R.cot(a,ex); if(!c||!(c.paye>0)) return;
-    const cle = cleNom((a.nom||'')+' '+(a.prenom||''));
+    // 1.41 : une personne morale est rapprochée sur sa raison sociale ; une ligne sans nom n'est jamais regroupée
+    const cle = cleNom(a.typePersonne==='morale' ? (a.raisonSociale||a.nom||'') : (a.nom||'')+' '+(a.prenom||''));
+    if(!cle) return;
     (grp[cle]=grp[cle]||[]).push({id:a.id, mufid:a.mufid, compte:a.compte, matricule:a.matricule,
       categorie:a.categorie, fonction:a.fonction, paye:c.paye, capital:R.capital(a)}); });
   return Object.entries(grp)
@@ -3330,10 +3371,16 @@ async function rendCotisationsMultiples(){
   if(!liste.length){ box.innerHTML = `<div class="vide">Aucune cotisation multiple détectée — personne n’a cotisé dans plusieurs MUFID.</div>`; return; }
   const totalRemb = liste.reduce((s,x)=>s+x.aRembourser,0);
   const rembourses = DB.remboursements||{};
+  window.__cmTri = window.__cmTri || 'nom';                                    // 1.41
+  liste = liste.slice().sort(window.__cmTri==='montant' ? (a,b)=> b.aRembourser-a.aRembourser || a.cle.localeCompare(b.cle,'fr')
+                                                       : (a,b)=> a.cle.localeCompare(b.cle,'fr',{sensitivity:'base'}));
   box.innerHTML = `
     <div class="note"><b>${nb(liste.length)} personne(s) ont plusieurs cotisations</b>
       Les prélèvements étant automatiques par compte, une même personne peut cotiser plusieurs fois (comptes dans plusieurs MUFID, ou compte mutualiste en plus de sa cotisation d’élu dans la même MUFID). On conserve la cotisation la <b>plus élevée</b> — celle qui ouvre le capital décès le plus protecteur — et on rembourse les plus petites (art. 10.2). La couverture décès reste unique (non-cumul, art. 17).
       <br><b>Montant total à rembourser : ${fcfa(totalRemb)}.</b></div>
+    <div style="margin:0 0 8px;display:flex;gap:6px;align-items:center"><span class="disc">Trier par :</span>
+      <button class="btn mini ${window.__cmTri==='nom'?'':'s'}" data-cmtri="nom">Nom (A → Z)</button>
+      <button class="btn mini ${window.__cmTri==='montant'?'':'s'}" data-cmtri="montant">Montant à rembourser</button></div>
     <div class="note ambre"><b>⚠️ À vérifier avant tout remboursement</b> Le rapprochement se fait sur le nom et le prénom, faute de numéro de CNI dans les fichiers. Deux personnes homonymes apparaîtraient à tort comme un seul cas. Contrôlez les numéros de compte et de matricule ci-dessous pour confirmer qu’il s’agit bien de la même personne.</div>
     <div class="tab-enrob"><table class="t"><thead><tr>
       <th class="nc">Personne</th><th class="nc n">Cotis.</th><th class="nc">Détail — MUFID · compte · qualité · cotisation · capital</th>
@@ -3355,6 +3402,8 @@ async function rendCotisationsMultiples(){
   $$('#ctrlCM [data-rsup]').forEach(b=>b.onclick=()=>supprimerAdhesionsDeTrop(liste[+b.dataset.rsup]));
   if($('#cmXls')) $('#cmXls').onclick = ()=>exportCotisationsMultiples(liste);
   window.__cm = liste;
+  $$('#ctrlCM [data-cmtri]').forEach(b=>b.onclick=()=>{ window.__cmTri=b.dataset.cmtri; rendCotisationsMultiples(); });
+  filtrerControle();
 }
 function marquerRemboursement(x){
   if(!AC.gardien('cotisation.encaisser')) return;
