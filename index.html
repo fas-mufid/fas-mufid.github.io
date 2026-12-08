@@ -422,6 +422,8 @@ Object.assign(I18N_EN, {"Statut (ancien / nouveau)": "Status (existing / new)", 
 Object.assign(I18N_EN, {"Corriger ancien / nouveau": "Correct existing / new", "Corriger le statut ancien / nouveau —": "Correct the existing / new status —", "Statut actuel :": "Current status:", "La correction remplace la règle automatique pour ce membre. Elle est réservée à l’administrateur, inscrite au journal et conservée lors des imports suivants.": "The correction overrides the automatic rule for this member. It is reserved for the administrator, logged, and kept in later imports.", "Statut retenu": "Status applied", "Ancien — ni période d’attente, ni limite d’âge": "Existing — no waiting period, no age limit", "Nouveau — période d’attente et limite d’âge applicables": "New — waiting period and age limit apply", "Annuler la correction (revenir à la règle automatique)": "Cancel the correction (back to the automatic rule)", "Date d’adhésion au Fonds (départ de la période d’attente)": "Date of joining the Fund (start of the waiting period)", "Motif de la correction (obligatoire)": "Reason for the correction (mandatory)", "Erreur de déclaration de la MUFID, pièce justificative…": "MUFID declaration error, supporting document…", "Enregistrer la correction": "Save the correction", "Indiquez le motif de la correction": "State the reason for the correction", "Indiquez la date d’adhésion au Fonds": "State the date of joining the Fund", "Statut corrigé": "Status corrected", "Ancien — corrigé par l’administrateur le": "Existing — corrected by the administrator on", "Nouveau — corrigé par l’administrateur le": "New — corrected by the administrator on", "(motif :": "(reason:", "Correction du statut ancien / nouveau": "Correction of existing / new status"});
 /* 1.38 : traductions ajoutées */
 Object.assign(I18N_EN, {"Couvert par la cotisation": "Covered by the contribution", "(période du": "(period from", "Décès survenu avant le début de la couverture, fixé au": "Death occurred before the start of cover, set at"});
+/* 1.40 : traductions ajoutées */
+Object.assign(I18N_EN, {"Rembourser et supprimer l’adhésion de trop": "Refund and delete the extra membership", "adhésion(s) supprimée(s)": "membership(s) deleted", "Rembourser et supprimer —": "Refund and delete —", "Adhésion conservée (la plus avantageuse)": "Membership kept (the most favourable)", "Adhésion(s) supprimée(s) — cotisation(s) à rembourser :": "Membership(s) deleted — contribution(s) to refund:", "Vérifiez qu’il s’agit bien de la même personne": "Check that this is indeed the same person", "Le rapprochement se fait sur le nom et le prénom : deux homonymes seraient regroupés à tort. La suppression est définitive.": "Matching is on surname and first name: two namesakes would be wrongly grouped. Deletion is permanent.", "Référence du remboursement (obligatoire)": "Refund reference (mandatory)", "Rembourser et supprimer": "Refund and delete", "Indiquez la référence du remboursement": "State the refund reference", "adhésion(s) supprimée(s) — remboursement enregistré": "membership(s) deleted — refund recorded", "Suppression d’adhésions de trop": "Deletion of extra memberships", "Même personne et même compte, autre cotisation (": "Same person and same account, other contribution (", ") : importée à part — à trancher dans « Cotisations multiples » (Contrôle)": "): imported separately — to be settled in « Multiple contributions » (Checks)", "Figure aussi avec une cotisation plus faible : la plus élevée (": "Also listed with a lower contribution: the highest (", ") est sur cette ligne": ") is on this row", "Fonction à vérifier : «": "Position to check: «", "Fonctions des dirigeants": "Officers’ positions", "art. 14 — barème": "art. 14 — scale", "Vérifier les fonctions des dirigeants": "Check officers’ positions", "Repère les présidents (Conseil d’Administration, Conseil de Surveillance, Conseil Honoraire) enregistrés avec une fonction donnant un capital inférieur.": "Finds chairpersons (Board of Directors, Supervisory Board, Honorary Council) recorded with a position giving a lower benefit.", "Fonctions des dirigeants — vérification": "Officers’ positions — check", "élu(s) et salarié(s) contrôlé(s)": "elected officer(s) and staff checked", "La fonction est relue d’après la qualité enregistrée. Président du Conseil d’Administration :": "The position is re-read from the recorded capacity. Chairman of the Board of Directors:", "; Président du Conseil de Surveillance ou du Conseil Honoraire :": "; Chairman of the Supervisory Board or of the Honorary Council:", "Qualité enregistrée": "Recorded capacity", "Fonction actuelle": "Current position", "Fonction reconnue": "Recognised position", "Aucune correction à proposer": "No correction to propose", "Les présidents identifiés dans la qualité ont déjà la bonne fonction.": "The chairpersons identified in the capacity already have the right position.", "« président(e) » à vérifier à la main": "« chairperson » entries to check manually", "Appliquer les corrections cochées": "Apply the ticked corrections", "Aucune ligne cochée": "No row ticked", "fonction(s) corrigée(s)": "position(s) corrected", "Correction des fonctions de dirigeants": "Correction of officers’ positions", "· compte": "· account"});
 const I18N = (function(){
   const CLE = 'fasmufid:langue';
   let langue = 'fr';
@@ -713,12 +715,18 @@ const DROITS = {
   'adherent.creer':'gestionnaire', 'adherent.modifier':'gestionnaire', 'adherent.radier':'gestionnaire',
   'import':'gestionnaire', 'cotisation.encaisser':'gestionnaire', 'cotisation.appel':'gestionnaire', 'cotisation.prelevement':'gestionnaire',
   'sinistre.declarer':'gestionnaire', 'sinistre.traiter':'validateur', 'sinistre.payer':'validateur', 'sinistre.rejeter':'validateur',
-  'mufid.gerer':'admin', 'adherent.statut':'admin', 'parametres':'admin', 'comptes':'admin', 'reset':'admin', 'demo':'admin',
+  'mufid.gerer':'admin', 'adherent.statut':'admin', 'adherent.doublon':'admin', 'parametres':'admin', 'comptes':'admin', 'reset':'admin', 'demo':'admin',
   'rapports':'lecteur', 'export':'lecteur', 'consulter':'lecteur',
   'mamufid':'__dg'   // réservé au profil DG de MUFID (voir AC.peut)
 };
 /* =====================================================================
    VERSION DE L'APPLICATION — à augmenter à CHAQUE livraison
+   1.40 (08/12/2026) : IMPORT — une même personne (même nom, même compte) figurant avec des cotisations
+                       DIFFÉRENTES n'est plus fusionnée : chaque montant est importé, le cas apparaît dans
+                       « Cotisations multiples » (Contrôle) ; l'administrateur peut « Rembourser et supprimer »
+                       l'adhésion de trop ; FONCTIONS — reconnaissance fiable des PCA (1 500 000 F), Présidents
+                       du Conseil de Surveillance et du Conseil Honoraire (1 200 000 F), quel que soit l'ordre
+                       des mots ou l'abréviation ; outil « Vérifier les fonctions des dirigeants »
    1.39 (08/12/2026) : cotisation 2026 — la couverture commence au plus tôt à la date d'adhésion du membre :
                        le 01/08/2026, ou sa date d'adhésion (ou de réadhésion) si elle est postérieure
    1.38 (08/12/2026) : Fonds lancé en juillet 2026 — couverture de tous les adhérents 2026 à partir du
@@ -783,7 +791,7 @@ const DROITS = {
    1.16 (02/11/2026) : correction de l'activation des comptes (erreur « null »)
    1.15 (02/11/2026) : import fiable des MUFID en plusieurs fichiers (cas TPD)
    ===================================================================== */
-const APP_VERSION = '1.39', APP_DATE = '08/12/2026';
+const APP_VERSION = '1.40', APP_DATE = '08/12/2026';
 const AC = {
   role(){ return (Cloud.profil && Cloud.profil.role) || (Cloud.session? 'lecteur' : 'admin'); }, // local sans cloud = admin
   rang(){ return (ROLES[this.role()]||{}).rang || 0; },
@@ -3245,6 +3253,9 @@ async function rendControle(){
       <span class="droite"><button class="btn s" id="cmXls">Exporter</button></span></h2>
       <div id="ctrlCM" class="corps serre"><div class="vide">Analyse des cotisations multiples…</div></div></div>
     <div class="bloc"><h2>Têtes assurées à comptes multiples <span class="art">art. 17 — non-cumul</span></h2><div id="ctrlDbl" class="corps serre"><div class="vide">Analyse…</div></div></div>
+    <div class="bloc"><h2>Fonctions des dirigeants <span class="art">art. 14 — barème</span>
+      <span class="droite"><button class="btn s" id="btnFonc">Vérifier les fonctions des dirigeants</button></span></h2>
+      <div class="corps"><div class="disc">Repère les présidents (Conseil d’Administration, Conseil de Surveillance, Conseil Honoraire) enregistrés avec une fonction donnant un capital inférieur.</div></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn s" data-filtre="IMPAYE">Voir les impayés</button>
       <button class="btn s" data-filtre="SUSPENDU">Voir les suspendus</button>
@@ -3252,6 +3263,7 @@ async function rendControle(){
     </div>`;
     $$('#v-controle [data-filtre]').forEach(b=>b.onclick=()=>{ fAdh.statut=b.dataset.filtre; fAdhPage=0; aller('adherents'); });
     rendCotisationsMultiples();
+    if($('#btnFonc')) $('#btnFonc').onclick = verifierFonctionsDirigeants;    // 1.40
     try{ const d = await Srv.doublons();
       $('#ctrlDbl').innerHTML = (d && d.nombre)? `<div class="tab-enrob"><table class="t"><thead><tr><th class="nc">Tête assurée</th><th class="nc n">Comptes</th><th class="nc n">Cotisé (total)</th><th class="nc">MUFID</th></tr></thead><tbody>
         ${(d.liste||[]).map(x=>`<tr><td>${esc(x.cle)}</td><td class="n">${nb(x.comptes)}</td><td class="n">${fcfa(x.paye_total)}</td><td class="disc">${esc(x.mufids)}</td></tr>`).join('')}
@@ -3274,7 +3286,11 @@ async function rendControle(){
   <div class="bloc"><h2>Cotisations multiples — trop-perçus à rembourser <span class="art">art. 10.2</span>
     <span class="droite"><button class="btn s" id="cmXls">Exporter</button></span></h2>
     <div id="ctrlCM" class="corps serre"><div class="vide">Analyse des cotisations multiples…</div></div></div>
+  <div class="bloc"><h2>Fonctions des dirigeants <span class="art">art. 14 — barème</span>
+      <span class="droite"><button class="btn s" id="btnFonc">Vérifier les fonctions des dirigeants</button></span></h2>
+      <div class="corps"><div class="disc">Repère les présidents (Conseil d’Administration, Conseil de Surveillance, Conseil Honoraire) enregistrés avec une fonction donnant un capital inférieur.</div></div></div>
   ${A.total? `<button class="btn" id="anPdf">Rapport de contrôle en PDF</button>`:''}`;
+  if($('#btnFonc')) $('#btnFonc').onclick = verifierFonctionsDirigeants;      // 1.40
   $$('#v-controle [data-fiche]').forEach(b=>b.onclick=()=>ficheAdherent(b.dataset.fiche));
   $$('#v-controle [data-sin]').forEach(b=>b.onclick=()=>dossierSinistre(b.dataset.sin));
   if($('#anPdf')) $('#anPdf').onclick = pdfControle;
@@ -3330,11 +3346,13 @@ async function rendCotisationsMultiples(){
         <td class="n">${fcfa(x.payeTotal)}</td>
         <td class="n">${fcfa(x.aConserver)}</td>
         <td class="n"><b>${fcfa(x.aRembourser)}</b></td>
-        <td>${fait? `<span class="et ok">Remboursé le ${jour(fait.date)}</span>` : (AC.peut('cotisation.encaisser')? `<button class="btn s mini" data-remb="${i}">Marquer remboursé</button>`:'<span class="et neu">En attente</span>')}</td>
+        <td>${fait? `<span class="et ok">Remboursé le ${jour(fait.date)}</span>${fait.supprimees&&fait.supprimees.length?`<div class="disc">${nb(fait.supprimees.length)} adhésion(s) supprimée(s)</div>`:''}` : (AC.peut('cotisation.encaisser')? `<button class="btn s mini" data-remb="${i}">Marquer remboursé</button>`:'<span class="et neu">En attente</span>')}
+          ${!fait && AC.peut('adherent.doublon')? `<button class="btn d mini" data-rsup="${i}" style="margin-top:4px">Rembourser et supprimer l’adhésion de trop</button>`:''}</td>
       </tr>`;}).join('')}
     </tbody></table></div>
     <div class="disc" style="padding:8px 14px">${nb(liste.length)} cas · trop-perçu total ${fcfa(totalRemb)}.</div>`;
   $$('#ctrlCM [data-remb]').forEach(b=>b.onclick=()=>marquerRemboursement(liste[+b.dataset.remb]));
+  $$('#ctrlCM [data-rsup]').forEach(b=>b.onclick=()=>supprimerAdhesionsDeTrop(liste[+b.dataset.rsup]));
   if($('#cmXls')) $('#cmXls').onclick = ()=>exportCotisationsMultiples(liste);
   window.__cm = liste;
 }
@@ -3354,6 +3372,73 @@ function marquerRemboursement(x){
       try{ if(Cloud.session){ await Cloud.pushMeta(DB); await Cloud.auditer('Remboursement trop-perçu', x.cle+' : '+fcfa(x.aRembourser)); } }catch(e){}
       await sauver(true); toast('Remboursement enregistré','ok'); rendCotisationsMultiples();
     }}]);
+}
+/* 1.40 — l'administrateur conserve l'adhésion la plus avantageuse (cotisation la plus élevée),
+   rembourse le surplus et supprime les adhésions de trop. */
+function supprimerAdhesionsDeTrop(x){
+  if(!AC.gardien('adherent.doublon')) return;
+  const garde = x.details[0], trop = x.details.slice(1);
+  const lib = d => `${esc(R.mufidNom(d.mufid))} · compte ${esc(d.compte||'—')} · ${d.categorie?CATEGORIES[d.categorie].court:''}${d.fonction&&d.fonction!=='mutualiste'?' '+esc((FONCTIONS[d.fonction]||{}).lib||d.fonction):''} · ${fcfa(d.paye)}`;
+  modale('Rembourser et supprimer — '+x.cle.replace(/\b\w/g,c=>c.toUpperCase()), `
+    <div class="note vert"><b>Adhésion conservée (la plus avantageuse)</b>${lib(garde)} · capital ${fcfa(garde.capital)}</div>
+    <div class="note rouge"><b>Adhésion(s) supprimée(s) — cotisation(s) à rembourser : ${fcfa(x.aRembourser)}</b>${trop.map(lib).join('<br>')}</div>
+    <div class="note ambre"><b>Vérifiez qu’il s’agit bien de la même personne</b>Le rapprochement se fait sur le nom et le prénom : deux homonymes seraient regroupés à tort. La suppression est définitive.</div>
+    <div class="champ"><label>Référence du remboursement (obligatoire)</label><input type="text" id="rsRef" placeholder="N° de pièce, date de valeur, caisse…"></div>`,
+  [{t:'Annuler'},{t:'Rembourser et supprimer', cl:'d', f:()=>{
+    const ref = ($('#rsRef').value||'').trim();
+    if(!ref){ toast('Indiquez la référence du remboursement','ko'); $('#rsRef').focus(); return false; }
+    (async ()=>{
+      const ids = trop.map(d=>d.id);
+      try{
+        if(Srv.actif()){ await Srv.supprimerLot(ids); DB._page=(DB._page||[]).filter(a=>!ids.includes(a.id)); }
+        else DB.adherents = DB.adherents.filter(a=>!ids.includes(a.id));
+        DB.remboursements = DB.remboursements || {};
+        DB.remboursements[x.cle] = {date:auj(), montant:x.aRembourser, garde:garde.mufid, gardeId:garde.id, ref, supprimees:ids,
+          par:(Cloud.session&&Cloud.session.user&&Cloud.session.user.email)||(Cloud.profil||{}).email||'local'};
+        journal('Suppression d’adhésions de trop', x.cle+' — '+ids.length+' adhésion(s) supprimée(s), '+fcfa(x.aRembourser)+' à rembourser — réf. '+ref);
+        try{ if(Cloud.session){ await Cloud.pushMeta(DB); await Cloud.auditer('Suppression adhésions de trop', x.cle+' : '+ids.length+' supprimée(s), '+fcfa(x.aRembourser)); } }catch(e){}
+        await sauver(true); toast(ids.length+' adhésion(s) supprimée(s) — remboursement enregistré','ok'); rendCotisationsMultiples(); majPied();
+      }catch(e){ toast('Échec : '+(e.message||e),'ko'); }
+    })();
+  }}]);
+}
+/* 1.40 — Vérification des fonctions des dirigeants déjà enregistrés (catégories 1 et 2) */
+async function verifierFonctionsDirigeants(){
+  let liste = [];
+  try{
+    if(Srv.actif()){ toast('Lecture des catégories 1 et 2…'); liste = (await Srv.tousAdherents(null,{cat:1})).concat(await Srv.tousAdherents(null,{cat:2})); }
+    else liste = DB.adherents.filter(a=>a.categorie===1||a.categorie===2);
+  }catch(e){ toast('Lecture impossible : '+(e.message||e),'ko'); return; }
+  const props = [], aVoir = [];
+  liste.forEach(a=>{
+    if(a.statut==='decede'||a.statut==='radie') return;
+    const txt = [a.qualite, a.fonctionTexte].filter(Boolean).join(' ');
+    const p = presidentConseil(norm(txt));
+    if(p && p!==a.fonction) props.push({a, p, txt});
+    else if(!p && /\bpresident|\bpdt\b|\bchair/.test(norm(txt)) && a.fonction!=='pca' && a.fonction!=='dirigeant') aVoir.push({a, txt});
+  });
+  const cap = (a,f)=>R.capital(Object.assign({},a,{fonction:f}));
+  modale('Fonctions des dirigeants — vérification', `
+    <div class="note"><b>${nb(liste.length)} élu(s) et salarié(s) contrôlé(s)</b>La fonction est relue d’après la qualité enregistrée. Président du Conseil d’Administration : ${fcfa(DB.params.bareme.pca)} ; Président du Conseil de Surveillance ou du Conseil Honoraire : ${fcfa(DB.params.bareme.dirigeant)}.</div>
+    ${props.length? `<div class="tab-enrob" style="max-height:330px;overflow:auto"><table class="t"><thead><tr><th class="nc"></th><th class="nc">Membre</th><th class="nc">Qualité enregistrée</th><th class="nc">Fonction actuelle</th><th class="nc">Fonction reconnue</th><th class="nc n">Capital</th></tr></thead><tbody>
+      ${props.map((x,i)=>`<tr><td><input type="checkbox" data-fc="${i}" checked></td><td>${esc(R.nomComplet(x.a))}<div class="disc">${esc(R.mufidNom(x.a.mufid))}</div></td><td class="disc">${esc(x.txt)}</td>
+        <td>${esc((FONCTIONS[x.a.fonction]||{}).lib||x.a.fonction||'—')}</td><td><b>${esc(FONCTIONS[x.p].lib)}</b></td><td class="n">${fcfa(cap(x.a,x.a.fonction))} → <b>${fcfa(cap(x.a,x.p))}</b></td></tr>`).join('')}
+      </tbody></table></div>` : `<div class="note vert"><b>Aucune correction à proposer</b>Les présidents identifiés dans la qualité ont déjà la bonne fonction.</div>`}
+    ${aVoir.length? `<div class="note ambre" style="margin-top:10px"><b>${nb(aVoir.length)} « président(e) » à vérifier à la main</b>${aVoir.slice(0,40).map(x=>`<span class="lien" data-fv="${esc(x.a.id)}">${esc(R.nomComplet(x.a))}</span> — ${esc(x.txt)}`).join('<br>')}</div>`:''}`,
+  [{t:'Fermer'}].concat(props.length && AC.peut('adherent.modifier') ? [{t:'Appliquer les corrections cochées', cl:'', f:()=>{
+    const choix = props.filter((x,i)=>{ const c=$('#modale [data-fc="'+i+'"]'); return c && c.checked; });
+    if(!choix.length){ toast('Aucune ligne cochée','ko'); return false; }
+    (async ()=>{
+      choix.forEach(x=>{ x.a.fonction = x.p; });
+      try{
+        if(Srv.actif()) await Srv.upsertLot(choix.map(x=>x.a));
+        journal('Correction des fonctions de dirigeants', choix.map(x=>R.nomComplet(x.a)+' → '+FONCTIONS[x.p].lib).join(' ; '));
+        try{ if(Cloud.session) await Cloud.auditer('Correction fonctions dirigeants', choix.length+' membre(s)'); }catch(e){}
+        await sauver(true); toast(choix.length+' fonction(s) corrigée(s)','ok'); aller('controle');
+      }catch(e){ toast('Échec : '+(e.message||e),'ko'); }
+    })();
+  }}] : []));
+  $$('#modale [data-fv]').forEach(l=>l.onclick=()=>{ fermer(); ficheAdherent(l.dataset.fv); });
 }
 function exportCotisationsMultiples(liste){
   const rows = [['Personne','Cotisations','Nb MUFID','Total cotisé','À conserver','À rembourser','Détail (MUFID · compte · matricule · montant)','État']];
@@ -3615,6 +3700,7 @@ function devineFonction(txt, cat){
   const n = norm(txt);
   if(cat===3) return 'mutualiste';
   if(!n) return 'personnel';
+  const pres = presidentConseil(n); if(pres) return pres;              // 1.40
   // Dirigeants supérieurs (tester AVANT le président, car "vice-président" contient "président")
   if(/vice.?president|president.*conseil.*surveillance|president.*conseil.*honoraire|president.*cs\b|president.*ch\b|directeur general|directeur gen|\bdga\b|\bdg\b|vice.?chair|chair.*supervisory|chair.*honorary|general manager|\bgm\b|\bdgm\b/.test(n)) return 'dirigeant';
   // Président du Conseil d'Administration (capital le plus élevé) — sans "vice"
@@ -3624,6 +3710,25 @@ function devineFonction(txt, cat){
   // Personnel salarié
   if(/agent|caissier|comptable|salarie|personnel|employe|guichet|\bchef\b|secretaire|cadre|gestionnaire|charge de/.test(n)) return 'personnel';
   return 'personnel';
+}
+/* 1.40 — Présidents des conseils, quel que soit l'ordre des mots (« Conseil d'Administration — Président »),
+   le genre (« Présidente ») ou l'abréviation (PCA, P.C.A, Pdt CA, PCS, PCH…).
+   PCA → 'pca' (1 500 000 F) ; Président du Conseil de Surveillance ou du Conseil Honoraire → 'dirigeant' (1 200 000 F). */
+function presidentConseil(n){
+  const t = String(n||'').replace(/\b([a-z]) (?=[a-z]\b)/g,'$1');          // « p c a » → « pca »
+  if(/\bvice\b|\bvp\b|\bvpca\b|\bvpcs\b|vicepresident|\bvice ?chair/.test(t))      // vice-président du CA → 1 200 000 F
+    return (/\bvpca\b/.test(t) || /administration|\bca\b|board/.test(t)) ? 'dirigeant' : '';
+  if(/\bmembre\b|\bmember\b|commission|comite|committee|\bsous\b/.test(t))             // membre d'un conseil → élu
+    return /\b(ca|cs|ch)\b|conseil|board/.test(t) ? 'elu' : '';
+  if(/\b(pca|pdca)\b/.test(t)) return 'pca';
+  if(/\b(pcs|pch|pdcs|pdch)\b/.test(t)) return 'dirigeant';
+  const pres = /\bpresident(e)?s?\b|\bpdt\b|\bprsdt\b|\bpdte\b|\bchair(man|woman|person)?\b/.test(t);
+  if(!pres) return '';
+  if(/surveillance|\bcs\b|supervisory/.test(t) || /honoraire|\bch\b|honorary/.test(t)) return 'dirigeant';
+  if(/administration|\bca\b|board of directors|\bboard\b/.test(t)) return 'pca';
+  // « Président » seul (éventuellement avec « élu ») : c'est le président de la MUFID, donc le PCA
+  if(!t.replace(/\b(elu|elue|elus|president|presidente|pdt|pdte|le|la|de|du|des|l)\b/g,'').trim()) return 'pca';
+  return '';
 }
 /* Lecture souple de la catégorie : accepte 1/2/3, "Cat 1", "C1", "catégorie 2", "institutionnel", "mutualiste"… */
 function lireCategorie(v){
@@ -3694,6 +3799,8 @@ function construireImport(){
       compte: valeurLigne(r,'compte'), mufid, categorie: cat,
       fonction: fonc,
       qualite: valeurLigne(r,'qualite') || valeurLigne(r,'fonction') || '',
+      fonctionTexte: (valeurLigne(r,'qualite') && valeurLigne(r,'fonction')) ? valeurLigne(r,'fonction') : undefined,
+      _matFichier: !!(valeurLigne(r,'matricule')||'').trim(),
       dateAdhesion: versDate(valeurLigne(r,'dateAdhesion')) || dAdh,
       anneesService: versNombre(valeurLigne(r,'anneesService')),
       solde: versNombre(valeurLigne(r,'solde')), mouvements: versNombre(valeurLigne(r,'mouvements')),
@@ -3710,11 +3817,31 @@ function construireImport(){
     if(a.typePersonne==='morale' && !a.personneCouverte) a.avis.push('Tête assurée à désigner (art. 18)');
     if(!R.eligible(a)) a.avis.push('Non éligible : 60 ans ou plus à l’adhésion (art. 12.1)');
     if(a.categorie===2 && a.anneesService < DB.params.anneesServiceMinCat2) a.avis.push('Moins de '+DB.params.anneesServiceMinCat2+' ans de service');
+    { const txtF = norm(valeurLigne(r,'qualite')+' '+valeurLigne(r,'fonction'));                       // 1.40
+      if(a.categorie!==3 && /\bpresident|\bpdt\b|\bchair/.test(txtF) && a.fonction!=='pca' && a.fonction!=='dirigeant')
+        a.avis.push('Fonction à vérifier : « '+(valeurLigne(r,'qualite')+' '+valeurLigne(r,'fonction')).trim()+' » — '+(FONCTIONS[a.fonction]||{}).lib); }
     a.existant = (dMaj && !Srv.actif()) ? DB.adherents.find(x=>x.id===a.id) : null;
     return a;
   });
   // DÉDOUBLONNAGE RADICAL : au sein du fichier, un même identifiant ne doit apparaître qu'une fois.
   // On garde la dernière occurrence (la plus à jour) et on signale les lignes éliminées.
+  // 1.40 — même personne (même identifiant) avec des cotisations DIFFÉRENTES : chaque montant est importé
+  // séparément ; le cas apparaît dans « Cotisations multiples » (Contrôle) où l'administrateur tranche.
+  { const ex = DB.params.exercice, mt = a => ((a.cot||{})[ex]||{}).paye || 0, grpId = {};
+    lignes.forEach(a=>{ if(!a.erreurs.length) (grpId[a.id]=grpId[a.id]||[]).push(a); });
+    Object.values(grpId).forEach(g=>{
+      const montants = [...new Set(g.map(mt))].sort((x,y)=>y-x);
+      if(montants.length<2) return;                                     // montants identiques : vrai doublon, fusionné
+      g.forEach(a=>{ const rang = montants.indexOf(mt(a));
+        if(rang>0){
+          const base = a.id; a.id = base+'-c'+mt(a);
+          a.matricule = (IMP.matServeur && IMP.matServeur[a.id]) || (a._matFichier ? a.matricule+'-'+(rang+1) : a.matricule);
+          const prec = DB.adherents.find(x=>x.id===a.id); a.existant = ($('#dMaj')||{}).checked && !Srv.actif() ? prec||null : null;
+          a.avis.push('Même personne et même compte, autre cotisation ('+fcfa(mt(a))+') : importée à part — à trancher dans « Cotisations multiples » (Contrôle)');
+        } else a.avis.push('Figure aussi avec une cotisation plus faible : la plus élevée ('+fcfa(mt(a))+') est sur cette ligne');
+      });
+    });
+  }
   const parId = {}; const compte = {}; let elimines = 0;
   lignes.forEach(a=>{ if(!a.erreurs.length){ if(parId[a.id]) elimines++; compte[a.id]=(compte[a.id]||0)+1; parId[a.id] = a; } });
   const uniques = lignes.filter(a=> a.erreurs.length || parId[a.id]===a);
@@ -4027,7 +4154,7 @@ function verifierImportDepuis(l){
   $('#impAnnule').onclick = ()=>{ IMP=null; rendImport(); };
   if($('#dSync')) $('#dSync').onchange=()=>{ const ai=$('#dSyncAide'); if(ai) ai.style.display=$('#dSync').checked?'block':'none'; };
   $('#impGo').onclick = async ()=>{
-    const valides = l.filter(a=>!a.erreurs.length).map(a=>{ const b=Object.assign({},a); delete b.erreurs; delete b.avis; delete b.ligne; delete b.existant; delete b._doublonInterne; return b; });
+    const valides = l.filter(a=>!a.erreurs.length).map(a=>{ const b=Object.assign({},a); delete b.erreurs; delete b.avis; delete b.ligne; delete b.existant; delete b._doublonInterne; delete b._matFichier; return b; });
     if(!valides.length){ toast('Aucune ligne valide à importer','ko'); return; }
     const sync = $('#dSync') && $('#dSync').checked;
     // MUFID concernée(s) par le fichier (pour la synchronisation)
