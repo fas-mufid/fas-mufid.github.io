@@ -334,13 +334,21 @@ table.t td .lien{color:var(--bleu);cursor:pointer;text-decoration:underline;text
 <div id="toasts"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>window.XLSX||document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>window.jspdf||document.write('<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable)||document.write('<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>window.mammoth||document.write('<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>window.pdfjsLib||document.write('<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>window.Chart||document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<script>window.ChartDataLabels||document.write('<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"><\/script>')</script>
 <script>
 /* =====================================================================
    FAS-MUFID — moteur de gestion du Fonds d'Assistance Sociale
@@ -428,6 +436,8 @@ Object.assign(I18N_EN, {"Rembourser et supprimer l’adhésion de trop": "Refund
 Object.assign(I18N_EN, {"Rechercher un nom, un compte, une MUFID dans toutes les anomalies…": "Search a name, an account, a MUFID in all anomalies…", "ligne(s) trouvée(s)": "row(s) found", "Aucun résultat": "No result", "— utilisez la recherche ci-dessus pour les retrouver": "— use the search above to find them", "Trier par :": "Sort by:", "Nom (A → Z)": "Name (A → Z)", "Montant à rembourser": "Amount to refund"});
 /* 1.42 : traductions ajoutées */
 Object.assign(I18N_EN, {"— Choisir la MUFID —": "— Choose the MUFID —", "Choisissez la MUFID concernée": "Choose the MUFID concerned", "Le fichier ne comporte pas de colonne MUFID : sélectionnez la MUFID dans la liste « MUFID » ci-dessus avant de vérifier.": "The file has no MUFID column: select the MUFID in the « MUFID » list above before checking.", "Attention : vérifiez la MUFID avant d’importer": "Warning: check the MUFID before importing", "J’ai vérifié : ce fichier concerne bien": "I have checked: this file does concern", "Cochez « J’ai vérifié » ou changez la MUFID choisie": "Tick « I have checked » or change the selected MUFID", "Le nom du fichier «": "The file name «", "» évoque": "» refers to", ", mais la MUFID choisie est": ", but the selected MUFID is", "Aucun des": "None of the", "membres du fichier n’existe déjà dans": "members in the file already exists in", ", qui compte": ", which has", "adhérent(s) : le fichier ne semble pas correspondre à cette MUFID.": "member(s): the file does not seem to match this MUFID.", "Import arrêté": "Import stopped", "Synchronisation refusée — rien n’a été modifié": "Synchronisation refused — nothing was changed", "Import annulé — rien n’a été modifié": "Import cancelled — nothing was changed"});
+/* 1.43 : traductions ajoutées */
+Object.assign(I18N_EN, {"Connexion par le relais (réseau qui bloque supabase.co)": "Connected through the relay (network blocking supabase.co)", "Connexion directe": "Direct connection"});
 const I18N = (function(){
   const CLE = 'fasmufid:langue';
   let langue = 'fr';
@@ -725,6 +735,9 @@ const DROITS = {
 };
 /* =====================================================================
    VERSION DE L'APPLICATION — à augmenter à CHAQUE livraison
+   1.43 (20/12/2026) : ACCÈS PAR LES RÉSEAUX MTN / ORANGE — si le serveur *.supabase.co n'est pas joignable
+                       (DNS de l'opérateur), l'application passe automatiquement par un relais Cloudflare
+                       (CONFIG_DEFAUT.relais) ; bibliothèques chargées depuis un second CDN si le premier échoue
    1.42 (08/12/2026) : SÉCURITÉ DE L'IMPORT — la MUFID n'est plus présélectionnée (choix obligatoire si le
                        fichier n'a pas de colonne MUFID) ; alerte bloquante si le nom du fichier évoque une
                        autre MUFID ou si aucun membre du fichier n'existe dans la MUFID choisie ; la
@@ -802,7 +815,7 @@ const DROITS = {
    1.16 (02/11/2026) : correction de l'activation des comptes (erreur « null »)
    1.15 (02/11/2026) : import fiable des MUFID en plusieurs fichiers (cas TPD)
    ===================================================================== */
-const APP_VERSION = '1.42', APP_DATE = '08/12/2026';
+const APP_VERSION = '1.43', APP_DATE = '20/12/2026';
 const AC = {
   role(){ return (Cloud.profil && Cloud.profil.role) || (Cloud.session? 'lecteur' : 'admin'); }, // local sans cloud = admin
   rang(){ return (ROLES[this.role()]||{}).rang || 0; },
@@ -830,18 +843,56 @@ const AC = {
    ====================================================================== */
 const CONFIG_DEFAUT = {
   url: 'https://olivyzeigqqelpsqtrsh.supabase.co',
-  key: 'sb_publishable_KppVIX8Tf7ISPoWBtCWCVg_c7bpwCe2'   // clé publique du projet
+  key: 'sb_publishable_KppVIX8Tf7ISPoWBtCWCVg_c7bpwCe2',  // clé publique du projet
+  // 1.43 — relais Cloudflare utilisé automatiquement quand *.supabase.co est bloqué par le DNS de l'opérateur
+  //        (MTN, Orange…). Exemple : 'https://fas-mufid-relais.votre-compte.workers.dev' — laisser '' si aucun.
+  relais: 'https://fas-mufid-relais.fezeumaurice.workers.dev'
 };
+/* 1.43 — choix automatique de la route : directe (supabase.co) ou par le relais.
+   Sonde rapide une fois, résultat mémorisé 6 heures sur le poste ; bascule aussi en cours de route
+   si une requête directe échoue pour cause de réseau. */
+const Route = {
+  actuelle: null,
+  relais(){ return ((Cloud.cfg && Cloud.cfg.relais) || CONFIG_DEFAUT.relais || '').replace(/\/$/,''); },
+  async sonde(base){
+    try{ const c = new AbortController(); const t = setTimeout(()=>c.abort(), 6000);
+      const r = await fetch(base+'/auth/v1/health', {headers:{apikey:Cloud.cfg.key}, signal:c.signal, cache:'no-store'});
+      clearTimeout(t); return r.status>0; }catch(e){ return false; }
+  },
+  async choisir(){
+    if(this.actuelle) return this.actuelle;
+    if(!this.relais()) return this.actuelle = 'directe';
+    const m = LS.get('fasmufid:route');
+    if(m && m.r && Date.now()-m.t < 6*3600e3) return this.actuelle = m.r;
+    const directe = await this.sonde(Cloud.cfg.url);
+    this.actuelle = directe ? 'directe' : ((await this.sonde(this.relais())) ? 'relais' : 'directe');
+    LS.set('fasmufid:route', {r:this.actuelle, t:Date.now()}); majRouteChip(); return this.actuelle;
+  },
+  basculer(){ this.actuelle='relais'; LS.set('fasmufid:route', {r:'relais', t:Date.now()}); majRouteChip(); },
+  versRelais(u){ const b = Cloud.cfg.url.replace(/\/$/,''); return u.indexOf(b)===0 ? this.relais()+u.slice(b.length) : u; }
+};
+function majRouteChip(){ const c = document.getElementById('cloudChip'); if(c) c.title = Route.actuelle==='relais' ? 'Connexion par le relais (réseau qui bloque supabase.co)' : 'Connexion directe'; }
+async function fetchFAS(input, init){
+  const route = await Route.choisir();
+  const url = typeof input==='string' ? input : input.url;
+  if(route==='relais') return fetch(typeof input==='string' ? Route.versRelais(url) : new Request(Route.versRelais(url), input), init);
+  try{ return await fetch(input, init); }
+  catch(e){
+    // échec réseau sur la route directe : on bascule vers le relais et on rejoue la requête une fois
+    if(Route.relais() && !(e && e.name==='AbortError')){ Route.basculer(); return fetch(typeof input==='string' ? Route.versRelais(url) : new Request(Route.versRelais(url), input), init); }
+    throw e;
+  }
+}
 const Cloud = {
   cfg: LS.get('fasmufid:cloud') || (CONFIG_DEFAUT.url && !/^COLLER_ICI/.test(CONFIG_DEFAUT.key) ? {url:CONFIG_DEFAUT.url, key:CONFIG_DEFAUT.key} : {url:CONFIG_DEFAUT.url||'', key:''}),
   client: null, session: null, profil: null, etat: 'local', enAttente: false,
   dispo(){ return !!(this.cfg.url && this.cfg.key && window.supabase); },
   init(){
     if(!this.dispo()){ this.etat='local'; return false; }
-    try{ this.client = window.supabase.createClient(this.cfg.url, this.cfg.key, {auth:{persistSession:true, storageKey:'fasmufid:auth'}}); return true; }
+    try{ this.client = window.supabase.createClient(this.cfg.url, this.cfg.key, {auth:{persistSession:true, storageKey:'fasmufid:auth'}, global:{fetch:fetchFAS}}); return true; }
     catch(e){ this.etat='ko'; return false; }
   },
-  configurer(url, key){ this.cfg={url:url.trim().replace(/\/$/,''), key:key.trim()}; LS.set('fasmufid:cloud', this.cfg);
+  configurer(url, key){ this.cfg={url:url.trim().replace(/\/$/,''), key:key.trim(), relais:(this.cfg&&this.cfg.relais)||''}; LS.set('fasmufid:cloud', this.cfg); Route.actuelle=null;
     this.client=null; this.session=null; this.profil=null; this.init(); },
   async session_(){ if(!this.client) return null;
     try{ const {data} = await this.client.auth.getSession(); this.session = data.session||null; if(this.session) await this.chargerProfil(); return this.session; }catch(e){ return null; } },
