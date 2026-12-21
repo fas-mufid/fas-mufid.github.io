@@ -888,7 +888,8 @@ async function fetchFAS(input, init){
   }
 }
 const Cloud = {
-  cfg: LS.get('fasmufid:cloud') || (CONFIG_DEFAUT.url && !/^COLLER_ICI/.test(CONFIG_DEFAUT.key) ? {url:CONFIG_DEFAUT.url, key:CONFIG_DEFAUT.key} : {url:CONFIG_DEFAUT.url||'', key:''}),
+  // 1.44 — une configuration enregistrée vide (ancienne visite) ne masque plus la configuration par défaut
+  cfg: ((c=>c && c.url && c.key ? c : null)(LS.get('fasmufid:cloud'))) || (CONFIG_DEFAUT.url && !/^COLLER_ICI/.test(CONFIG_DEFAUT.key) ? {url:CONFIG_DEFAUT.url, key:CONFIG_DEFAUT.key} : {url:CONFIG_DEFAUT.url||'', key:''}),
   client: null, session: null, profil: null, etat: 'local', enAttente: false,
   dispo(){ return !!(this.cfg.url && this.cfg.key && window.supabase); },
   init(){
