@@ -735,6 +735,8 @@ const DROITS = {
 };
 /* =====================================================================
    VERSION DE L'APPLICATION — à augmenter à CHAQUE livraison
+   1.44 (21/12/2026) : ADRESSE PROFESSIONNELLE — relais sur https://app.fas-mufid.org (au lieu de *.workers.dev) ;
+                       quand l'application est ouverte depuis cette adresse, la base passe toujours par le relais.
    1.43 (20/12/2026) : ACCÈS PAR LES RÉSEAUX MTN / ORANGE — si le serveur *.supabase.co n'est pas joignable
                        (DNS de l'opérateur), l'application passe automatiquement par un relais Cloudflare
                        (CONFIG_DEFAUT.relais) ; bibliothèques chargées depuis un second CDN si le premier échoue
@@ -815,7 +817,7 @@ const DROITS = {
    1.16 (02/11/2026) : correction de l'activation des comptes (erreur « null »)
    1.15 (02/11/2026) : import fiable des MUFID en plusieurs fichiers (cas TPD)
    ===================================================================== */
-const APP_VERSION = '1.43', APP_DATE = '20/12/2026';
+const APP_VERSION = '1.44', APP_DATE = '21/12/2026';
 const AC = {
   role(){ return (Cloud.profil && Cloud.profil.role) || (Cloud.session? 'lecteur' : 'admin'); }, // local sans cloud = admin
   rang(){ return (ROLES[this.role()]||{}).rang || 0; },
@@ -846,7 +848,7 @@ const CONFIG_DEFAUT = {
   key: 'sb_publishable_KppVIX8Tf7ISPoWBtCWCVg_c7bpwCe2',  // clé publique du projet
   // 1.43 — relais Cloudflare utilisé automatiquement quand *.supabase.co est bloqué par le DNS de l'opérateur
   //        (MTN, Orange…). Exemple : 'https://fas-mufid-relais.votre-compte.workers.dev' — laisser '' si aucun.
-  relais: 'https://fas-mufid-relais.fezeumaurice.workers.dev'
+  relais: 'https://app.fas-mufid.org'
 };
 /* 1.43 — choix automatique de la route : directe (supabase.co) ou par le relais.
    Sonde rapide une fois, résultat mémorisé 6 heures sur le poste ; bascule aussi en cours de route
@@ -862,6 +864,8 @@ const Route = {
   async choisir(){
     if(this.actuelle) return this.actuelle;
     if(!this.relais()) return this.actuelle = 'directe';
+    // 1.44 — page ouverte depuis l'adresse du relais (app.fas-mufid.org) : on passe toujours par lui
+    try{ if(new URL(this.relais()).origin === location.origin){ majRouteChip(); return this.actuelle = 'relais'; } }catch(e){}
     const m = LS.get('fasmufid:route');
     if(m && m.r && Date.now()-m.t < 6*3600e3) return this.actuelle = m.r;
     const directe = await this.sonde(Cloud.cfg.url);
